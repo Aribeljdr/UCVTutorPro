@@ -3,6 +3,9 @@ class QuizSystem {
     constructor() {
         this.quizState = {};
         this.quizModalContainer = document.getElementById('quiz-modal-container');
+        if (!this.quizModalContainer) {
+            console.warn('Quiz modal container not found - quiz functionality may not work');
+        }
     }
 
     // Inicializar quiz para una materia
@@ -25,6 +28,11 @@ class QuizSystem {
 
     // Mostrar pregunta actual
     displayQuizQuestion() {
+        if (!this.quizModalContainer) {
+            console.error('Quiz modal container not available');
+            return;
+        }
+
         if (this.quizState.currentIndex >= this.quizState.questions.length) {
             this.showQuizResults();
             return;
@@ -114,7 +122,10 @@ class QuizSystem {
     showQuizResults() {
         const percentage = Math.round((this.quizState.score / this.quizState.questions.length) * 100);
         const passed = percentage >= 70;
-        
+
+        // Guardar examen en el historial
+        this.saveExamToHistory(percentage, passed);
+
         // Actualizar temas asignados del usuario
         if (this.quizState.failedTopics.length > 0 && window.currentUser) {
             this.quizState.failedTopics.forEach(failedTopic => {
@@ -127,7 +138,7 @@ class QuizSystem {
                     });
                 }
             });
-            
+
             // Guardar cambios
             if (window.saveCurrentUser) {
                 window.saveCurrentUser();
@@ -228,6 +239,63 @@ class QuizSystem {
     closeQuiz() {
         this.quizModalContainer.innerHTML = '';
         this.quizState = {};
+    }
+
+    // Guardar examen en el historial
+    saveExamToHistory(percentage, passed) {
+        const examResult = {
+            id: Date.now(), // ID único basado en timestamp
+            subject: this.quizState.subject,
+            subjectName: this.getSubjectName(this.quizState.subject),
+            date: new Date().toISOString(),
+            score: this.quizState.score,
+            totalQuestions: this.quizState.questions.length,
+            percentage: percentage,
+            passed: passed,
+            failedTopics: [...this.quizState.failedTopics],
+            duration: this.calculateDuration(), // Duración estimada
+            status: passed ? 'aprobado' : 'reprobado'
+        };
+
+        // Obtener historial existente
+        const existingHistory = JSON.parse(localStorage.getItem('examHistory') || '[]');
+
+        // Agregar nuevo examen al historial
+        existingHistory.push(examResult);
+
+        // Guardar historial actualizado
+        localStorage.setItem('examHistory', JSON.stringify(existingHistory));
+
+        console.log('Examen guardado en historial:', examResult);
+    }
+
+    // Obtener nombre de la materia
+    getSubjectName(subjectId) {
+        const subjects = {
+            matematicas: 'Matemáticas',
+            fisica: 'Física',
+            ingles: 'Inglés',
+            historia: 'Historia',
+            comunicacion: 'Comunicación',
+            civica: 'Cívica'
+        };
+        return subjects[subjectId] || subjectId;
+    }
+
+    // Calcular duración estimada del examen
+    calculateDuration() {
+        const estimatedTimePerQuestion = 2; // 2 minutos por pregunta
+        return this.quizState.questions.length * estimatedTimePerQuestion;
+    }
+
+    // Método estático para obtener historial de exámenes
+    static getExamHistory() {
+        return JSON.parse(localStorage.getItem('examHistory') || '[]');
+    }
+
+    // Método estático para limpiar historial (útil para desarrollo)
+    static clearExamHistory() {
+        localStorage.removeItem('examHistory');
     }
 }
 

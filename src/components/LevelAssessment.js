@@ -25,6 +25,42 @@ class LevelAssessment {
     }
 
     /**
+     * Función para mezclar un array (Fisher-Yates shuffle)
+     */
+    shuffleArray(array) {
+        const shuffled = [...array];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        return shuffled;
+    }
+
+    /**
+     * Randomizar opciones de una pregunta y actualizar el índice correcto
+     */
+    randomizeQuestionOptions(question) {
+        const originalCorrectAnswer = question.correctAnswer;
+        const originalOptions = [...question.options];
+
+        // Crear array de índices para mapear las posiciones
+        const indices = originalOptions.map((_, index) => index);
+        const shuffledIndices = this.shuffleArray(indices);
+
+        // Reorganizar opciones según los índices mezclados
+        const shuffledOptions = shuffledIndices.map(originalIndex => originalOptions[originalIndex]);
+
+        // Encontrar el nuevo índice de la respuesta correcta
+        const newCorrectAnswer = shuffledIndices.indexOf(originalCorrectAnswer);
+
+        return {
+            ...question,
+            options: shuffledOptions,
+            correctAnswer: newCorrectAnswer
+        };
+    }
+
+    /**
      * Generar preguntas de evaluación para todas las materias
      */
     generateQuestions() {
@@ -177,6 +213,11 @@ class LevelAssessment {
             this.questions = this.questions.filter(q => q.subject === this.subjectFilter);
         }
 
+        // Randomizar las opciones de todas las preguntas
+        this.questions = this.questions.map(question => this.randomizeQuestionOptions(question));
+
+        console.log('Preguntas generadas con opciones randomizadas:', this.questions.length);
+
         // Mezclar preguntas
         this.questions = this.shuffleArray(this.questions);
     }
@@ -220,12 +261,8 @@ class LevelAssessment {
 
                 <!-- Controles -->
                 <div class="controls-area flex justify-between items-center animate-fade-in" style="animation-delay: 0.3s">
-                    <button id="prev-btn"
-                            class="btn-ghost flex items-center ${this.currentQuestionIndex === 0 ? 'opacity-50 cursor-not-allowed' : ''}"
-                            ${this.currentQuestionIndex === 0 ? 'disabled' : ''}>
-                        <span class="mr-2">←</span>
-                        Anterior
-                    </button>
+                    <!-- Sin navegación hacia atrás en evaluaciones -->
+                    <div></div>
 
                     <div class="text-center">
                         <p class="text-sm text-slate-500 mb-2">Tiempo restante: <span id="timer" class="font-bold">15:00</span></p>
@@ -263,11 +300,7 @@ class LevelAssessment {
             }
         });
 
-        // Botón anterior
-        const prevBtn = this.container.querySelector('#prev-btn');
-        if (prevBtn) {
-            prevBtn.addEventListener('click', () => this.previousQuestion());
-        }
+        // Navegación hacia atrás deshabilitada en evaluaciones
 
         // Botón siguiente
         const nextBtn = this.container.querySelector('#next-btn');
@@ -326,17 +359,82 @@ class LevelAssessment {
     selectAnswer(optionIndex) {
         this.answers[this.currentQuestionIndex] = optionIndex;
 
-        // Actualizar visual
+        const question = this.questions[this.currentQuestionIndex];
+        const isCorrect = optionIndex === question.correctAnswer; // Usar el campo correctAnswer
+
+        // Actualizar visual con feedback de correcto/incorrecto
         document.querySelectorAll('.option-button').forEach((btn, index) => {
-            btn.classList.toggle('selected', index === optionIndex);
-            btn.classList.toggle('bg-purple-50', index === optionIndex);
-            btn.classList.toggle('border-purple-300', index === optionIndex);
+            // Remover clases anteriores
+            btn.classList.remove('selected', 'bg-purple-50', 'border-purple-300',
+                               'bg-green-50', 'border-green-300', 'text-green-700',
+                               'bg-red-50', 'border-red-300', 'text-red-700',
+                               'bg-green-100', 'border-green-400', 'text-green-800',
+                               'bg-red-100', 'border-red-400', 'text-red-800');
+
+            // Deshabilitar todas las opciones después de seleccionar
+            btn.disabled = true;
+            btn.classList.add('cursor-not-allowed');
+
+            if (index === optionIndex) {
+                // Aplicar estilo según si es correcto o incorrecto
+                btn.classList.add('selected');
+                if (isCorrect) {
+                    btn.classList.add('bg-green-50', 'border-green-300', 'text-green-700');
+                    // Agregar icono de check a la derecha
+                    if (!btn.querySelector('.feedback-icon')) {
+                        const icon = document.createElement('span');
+                        icon.className = 'feedback-icon absolute top-3 right-3 text-sm';
+                        icon.innerHTML = '✅';
+                        btn.style.position = 'relative';
+                        btn.appendChild(icon);
+                    }
+                } else {
+                    btn.classList.add('bg-red-50', 'border-red-300', 'text-red-700');
+                    // Agregar icono de error a la derecha
+                    if (!btn.querySelector('.feedback-icon')) {
+                        const icon = document.createElement('span');
+                        icon.className = 'feedback-icon absolute top-3 right-3 text-sm';
+                        icon.innerHTML = '❌';
+                        btn.style.position = 'relative';
+                        btn.appendChild(icon);
+                    }
+                }
+                // La opción seleccionada no debe aparecer deshabilitada visualmente
+                btn.classList.remove('cursor-not-allowed');
+            } else {
+                // Las opciones no seleccionadas se ven ligeramente atenuadas
+                btn.classList.add('opacity-50');
+            }
         });
 
-        // Habilitar botón siguiente
-        const nextBtn = document.getElementById('next-btn');
-        nextBtn.disabled = false;
-        nextBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        // Habilitar botón siguiente después de mostrar el feedback
+        // REMOVIDO: avance automático para que el usuario controle el ritmo
+        setTimeout(() => {
+            const nextBtn = document.getElementById('next-btn');
+            if (nextBtn) {
+                nextBtn.disabled = false;
+                nextBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                // Enfocar el botón para facilitar navegación con teclado
+                nextBtn.focus();
+            }
+        }, 1200); // Tiempo suficiente para ver el feedback sin ser invasivo
+    }
+
+    /**
+     * Resetear estado visual de las opciones
+     */
+    resetOptionsState() {
+        document.querySelectorAll('.option-button').forEach(btn => {
+            // Re-habilitar todas las opciones
+            btn.disabled = false;
+            btn.classList.remove('cursor-not-allowed', 'opacity-60', 'opacity-50');
+
+            // Remover iconos de feedback anteriores
+            const feedbackIcon = btn.querySelector('.feedback-icon');
+            if (feedbackIcon) {
+                feedbackIcon.remove();
+            }
+        });
     }
 
     /**
@@ -372,6 +470,9 @@ class LevelAssessment {
     updateQuestion() {
         const questionContent = document.getElementById('question-content');
         questionContent.innerHTML = this.renderQuestion();
+
+        // Limpiar estado de feedback visual y re-habilitar opciones
+        this.resetOptionsState();
         this.updateProgress();
         this.updateControls();
 
@@ -835,7 +936,9 @@ class LevelAssessment {
         });
 
         localStorage.setItem('selectedTopicsForStudy', JSON.stringify(topicsData));
-        localStorage.setItem('hasCompletedAssessment', 'true');
+        localStorage.setItem('lastEvaluationCompleted', new Date().toISOString());
+
+        console.log('LevelAssessment - startSelectedTopics: Temas seleccionados guardados');
 
         // Mostrar modal de confirmación
         this.showTopicSelectionConfirmation(topicsData);
@@ -915,12 +1018,17 @@ class LevelAssessment {
      * Continuar al aprendizaje después de la evaluación
      */
     continueToLearning() {
-        // Guardar que el usuario completó la evaluación
-        localStorage.setItem('hasCompletedAssessment', 'true');
+        // Evaluación completada - guardar resultados para referencia futura
+        localStorage.setItem('lastEvaluationCompleted', new Date().toISOString());
 
-        // Redirigir al dashboard
+        console.log('LevelAssessment - Evaluación completada, regresando al dashboard');
+
+        // Redirigir al dashboard principal
         if (window.dashboardManager) {
             window.dashboardManager.navigateTo('inicio');
+        } else {
+            // Fallback si no está disponible el dashboardManager
+            window.location.hash = '#inicio';
         }
     }
 

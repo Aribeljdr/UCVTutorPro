@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tutor Interactivo - Iniciar Sesión</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilos con vida y gradientes metálicos */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #3b82f6, #1e40af);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #1e40af, #1e3a8a);
+        }
+
+        /* Fondo animado con gradientes metálicos */
+        .gradient-bg {
+            background: linear-gradient(-45deg, #0f172a, #1e293b, #334155, #475569, #64748b);
+            background-size: 400% 400%;
+            animation: gradientShift 12s ease infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            25% { background-position: 100% 50%; }
+            50% { background-position: 100% 100%; }
+            75% { background-position: 0% 100%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Partículas flotantes */
+        .gradient-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(79, 70, 229, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(16, 185, 129, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 90% 90%, rgba(59, 130, 246, 0.05) 0%, transparent 50%);
+            animation: particleFloat 20s ease-in-out infinite;
+        }
+
+        @keyframes particleFloat {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(-10px, -10px) rotate(90deg); }
+            50% { transform: translate(10px, -5px) rotate(180deg); }
+            75% { transform: translate(-5px, 10px) rotate(270deg); }
+        }
+
+        /* Animaciones principales */
+        .animate-fadeIn {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        .animate-slideIn {
+            animation: slideIn 0.8s ease-out forwards;
+        }
+
+        .animate-scaleIn {
+            animation: scaleIn 0.6s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-50px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8) rotate(-5deg);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        /* Card con efectos glassmorphism mejorados */
+        .login-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow:
+                0 25px 50px rgba(0, 0, 0, 0.2),
+                0 0 0 1px rgba(255, 255, 255, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .login-card:hover {
+            transform: translateY(-5px);
+            box-shadow:
+                0 35px 70px rgba(0, 0, 0, 0.3),
+                0 0 0 1px rgba(255, 255, 255, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.4);
+        }
+
+        /* Avatar con efectos metálicos */
+        .avatar-metallic {
+            background: linear-gradient(135deg, #3b82f6, #1e40af, #1e3a8a, #3b82f6);
+            background-size: 300% 300%;
+            animation: metallicShine 3s ease-in-out infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .avatar-metallic::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shine 3s ease-in-out infinite;
+            border-radius: inherit;
+        }
+
+        @keyframes metallicShine {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            50% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+            100% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+        }
+
+        /* Inputs con efectos mejorados */
+        .form-input {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.95);
+            border-color: #3b82f6;
+            box-shadow:
+                0 0 0 3px rgba(59, 130, 246, 0.2),
+                0 10px 30px rgba(59, 130, 246, 0.1);
+            transform: translateY(-2px);
+        }
+
+        /* Botón con gradiente metálico */
+        .btn-metallic {
+            background: linear-gradient(135deg, #3b82f6, #1e40af, #1e3a8a);
+            background-size: 200% 200%;
+            animation: btnGradient 3s ease infinite;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .btn-metallic::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .btn-metallic:hover::before {
+            left: 100%;
+        }
+
+        .btn-metallic:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(59, 130, 246, 0.4);
+        }
+
+        @keyframes btnGradient {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        /* Labels con iconos mejorados */
+        .label-with-icon {
+            display: flex;
+            align-items: center;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 8px;
+        }
+
+        .label-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, #3b82f6, #1e40af);
+            border-radius: 6px;
+            margin-right: 8px;
+            font-size: 12px;
+        }
+
+        /* Footer con efecto brillante */
+        .footer-text {
+            color: rgba(255, 255, 255, 0.7);
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 5px rgba(255, 255, 255, 0.3); }
+            to { text-shadow: 0 0 20px rgba(255, 255, 255, 0.6); }
+        }
+
+        /* Título con efecto metálico */
+        .title-metallic {
+            background: linear-gradient(135deg, #ffffff, #e2e8f0, #cbd5e1, #ffffff);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: titleShine 4s ease-in-out infinite;
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.5);
+        }
+
+        @keyframes titleShine {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        /* Demo button con efectos */
+        .demo-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.8);
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .demo-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen py-8 px-4">
+
+    <div class="w-full max-w-md mx-auto">
+        <!-- Card de login -->
+        <div class="login-card rounded-3xl p-8 animate-scaleIn relative z-10">
+            <!-- Header -->
+            <header class="text-center mb-8">
+                <div class="w-20 h-20 mx-auto mb-6 avatar-metallic rounded-2xl flex items-center justify-center text-3xl shadow-2xl animate-slideIn">
+                    <span class="relative z-10 text-white">🎓</span>
+                </div>
+                <h1 class="text-4xl font-bold title-metallic mb-3 animate-fadeIn" style="animation-delay: 0.2s">
+                    Tutor Interactivo
+                </h1>
+                <p class="text-white/80 text-lg animate-fadeIn" style="animation-delay: 0.4s">
+                    ✨ Inicia sesión para continuar tu aprendizaje
+                </p>
+            </header>
+
+            <!-- Formulario -->
+            <form id="login-form" class="space-y-6 animate-fadeIn" style="animation-delay: 0.6s">
+                <div>
+                    <label for="email" class="label-with-icon">
+                        <span class="label-icon">📧</span>
+                        Correo Electrónico
+                    </label>
+                    <input type="email"
+                           id="email"
+                           name="email"
+                           required
+                           class="form-input w-full px-4 py-3 rounded-xl text-slate-900 placeholder-slate-500"
+                           placeholder="ejemplo@correo.com">
+                </div>
+
+                <div>
+                    <label for="password" class="label-with-icon">
+                        <span class="label-icon">🔐</span>
+                        Contraseña (DNI)
+                    </label>
+                    <input type="password"
+                           id="password"
+                           name="password"
+                           required
+                           class="form-input w-full px-4 py-3 rounded-xl text-slate-900 placeholder-slate-500"
+                           placeholder="Tu número de DNI">
+                    <p class="text-xs text-white/60 mt-2 bg-white/10 p-2 rounded-lg backdrop-blur">
+                        💡 Para este prototipo, usa tu DNI como contraseña
+                    </p>
+                </div>
+
+                <!-- Mensaje de error -->
+                <div id="error-message" class="hidden bg-red-500/20 border border-red-400/30 text-red-100 px-4 py-3 rounded-xl text-sm backdrop-blur">
+                    <span class="flex items-center">
+                        <span class="mr-2">⚠️</span>
+                        <span id="error-text"></span>
+                    </span>
+                </div>
+
+                <!-- Botón de submit -->
+                <button type="submit"
+                        class="btn-metallic w-full text-white font-bold py-4 px-6 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 text-lg">
+                    <span class="relative z-10 flex items-center justify-center">
+                        <span class="mr-3 text-xl">🚀</span>
+                        Iniciar Sesión
+                    </span>
+                </button>
+            </form>
+
+            <!-- Enlaces adicionales -->
+            <div class="mt-8 text-center space-y-4 animate-fadeIn" style="animation-delay: 0.8s">
+                <p class="text-sm text-white/80">
+                    ¿No tienes una cuenta?
+                    <a href="register-clean.html" class="font-bold text-white hover:text-blue-200 transition-colors underline decoration-2 underline-offset-4">
+                        ✨ Regístrate aquí
+                    </a>
+                </p>
+
+
+                <!-- Características -->
+                <div class="pt-4 grid grid-cols-3 gap-4 text-xs text-white/60">
+                    <div class="flex flex-col items-center">
+                        <span class="text-lg mb-1">🎯</span>
+                        <span>Tutorías IA</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <span class="text-lg mb-1">📊</span>
+                        <span>Progreso</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <span class="text-lg mb-1">🏆</span>
+                        <span>Logros</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="mt-8 text-center footer-text text-sm animate-fadeIn" style="animation-delay: 1s">
+            <p>✨ Grupo 3 - UCV Machine Learning ✨</p>
+        </footer>
+    </div>
+
+    <script>
+        // Manejar envío del formulario
+        document.getElementById('login-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            // Validación simple
+            if (validateLogin(email, password)) {
+                // Login exitoso
+                const userData = {
+                    name: email.split('@')[0],
+                    email: email,
+                    dni: password,
+                    loginTime: new Date().toISOString()
+                };
+
+                localStorage.setItem('currentUser', JSON.stringify(userData));
+                window.location.href = 'dashboard-clean.html';
+            } else {
+                showError('Credenciales incorrectas. Verifica tu email y DNI.');
+            }
+        });
+
+        function validateLogin(email, password) {
+            // Credenciales de administrador por defecto
+            if (email === 'admin@test.com' && password === 'admin123') {
+                return true;
+            }
+
+            // Validación general para otros usuarios
+            return email.includes('@') && password.length >= 8;
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error-message');
+            const errorText = document.getElementById('error-text');
+
+            errorText.textContent = message;
+            errorDiv.classList.remove('hidden');
+
+            setTimeout(() => {
+                errorDiv.classList.add('hidden');
+            }, 5000);
+        }
+
+
+        // Autoenfoque
+        window.addEventListener('load', () => {
+            document.getElementById('email').focus();
+        });
+
+        // Limpiar errores al escribir
+        ['email', 'password'].forEach(id => {
+            document.getElementById(id).addEventListener('input', () => {
+                document.getElementById('error-message').classList.add('hidden');
+            });
+        });
+    </script>
+</body>
+</html>

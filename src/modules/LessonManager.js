@@ -96,13 +96,13 @@ class LessonManager {
                 personality: "Paciente y detallado"
             },
             fisica: {
-                name: "Dra. Marie Curie",
-                avatar: "⚛️",
-                title: "Física Experimental",
-                quote: "La ciencia es la poesía de la realidad.",
-                approach: "Experimental y práctica",
-                specialties: ["Mecánica", "Termodinámica", "Radiación"],
-                personality: "Curiosa y motivadora"
+                name: "Prof. Isaac Newton",
+                avatar: "🍎",
+                title: "Leyes del Movimiento",
+                quote: "Si he visto más lejos es porque estoy parado sobre los hombros de gigantes.",
+                approach: "Experimental y matemática",
+                specialties: ["Mecánica", "Gravitación", "Óptica"],
+                personality: "Analítico y metódico"
             },
             ingles: {
                 name: "Prof. Shakespeare",

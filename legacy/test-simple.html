@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Prueba Simple Backend-Frontend</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #f0f0f0; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 20px; border-radius: 10px; }
+        button { padding: 10px 20px; margin: 10px; font-size: 16px; cursor: pointer; }
+        .success { background: #d4edda; padding: 10px; border-radius: 5px; margin: 10px 0; }
+        .error { background: #f8d7da; padding: 10px; border-radius: 5px; margin: 10px 0; }
+        .data { background: #e2e3e5; padding: 10px; border-radius: 5px; margin: 10px 0; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Prueba de Conexión Backend-Frontend</h1>
+
+        <h2>1. Probar Salud del Backend</h2>
+        <button onclick="testHealth()">Test Health Endpoint</button>
+        <div id="health-result"></div>
+
+        <h2>2. Obtener Materias del Backend</h2>
+        <button onclick="getSubjects()">Obtener Materias</button>
+        <div id="subjects-result"></div>
+
+        <h2>3. Enviar Datos al Backend (Crear Usuario)</h2>
+        <button onclick="sendData()">Crear Usuario de Prueba</button>
+        <div id="send-result"></div>
+
+        <h2>4. Probar Autenticación</h2>
+        <button onclick="testAuth()">Login de Prueba</button>
+        <div id="auth-result"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+
+        async function testHealth() {
+            const result = document.getElementById('health-result');
+            try {
+                const response = await fetch('http://localhost:5000/health');
+                const data = await response.json();
+                result.innerHTML = `<div class="success">✅ Backend conectado: ${data.data.status}</div>`;
+            } catch (error) {
+                result.innerHTML = `<div class="error">❌ Error: ${error.message}</div>`;
+            }
+        }
+
+        async function getSubjects() {
+            const result = document.getElementById('subjects-result');
+            try {
+                const response = await fetch(`${API_BASE}/subjects`);
+                const data = await response.json();
+
+                if (data.success) {
+                    result.innerHTML = `
+                        <div class="success">✅ Materias obtenidas: ${data.data.count} materias</div>
+                        <div class="data">${JSON.stringify(data.data.subjects, null, 2)}</div>
+                    `;
+                } else {
+                    result.innerHTML = `<div class="error">❌ Error del servidor: ${data.error.message}</div>`;
+                }
+            } catch (error) {
+                result.innerHTML = `<div class="error">❌ Error de conexión: ${error.message}</div>`;
+            }
+        }
+
+        async function sendData() {
+            const result = document.getElementById('send-result');
+            try {
+                const userData = {
+                    email: `test${Date.now()}@test.com`,
+                    password: 'test123',
+                    role: 'admin'
+                };
+
+                const response = await fetch(`${API_BASE}/auth/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(userData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    result.innerHTML = `
+                        <div class="success">✅ Usuario creado exitosamente</div>
+                        <div class="data">Email: ${userData.email}</div>
+                    `;
+                } else {
+                    result.innerHTML = `<div class="error">❌ Error: ${data.error.message}</div>`;
+                }
+            } catch (error) {
+                result.innerHTML = `<div class="error">❌ Error de conexión: ${error.message}</div>`;
+            }
+        }
+
+        async function testAuth() {
+            const result = document.getElementById('auth-result');
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: 'admin@test.com',
+                        password: 'admin123'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    result.innerHTML = `
+                        <div class="success">✅ Login exitoso</div>
+                        <div class="data">Token: ${data.data.token.substring(0, 50)}...</div>
+                    `;
+                } else {
+                    result.innerHTML = `<div class="error">❌ Error de login: ${data.error.message}</div>`;
+                }
+            } catch (error) {
+                result.innerHTML = `<div class="error">❌ Error de conexión: ${error.message}</div>`;
+            }
+        }
+
+        // Auto-test al cargar
+        window.onload = function() {
+            console.log('🧪 Página de prueba cargada');
+            testHealth();
+        }
+    </script>
+</body>
+</html>
